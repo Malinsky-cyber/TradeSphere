@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TradeSphere Terminal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__logo">TS</span>
+      <div class="brand__meta">
+        <div class="brand__title">TradeSphere</div>
+        <div class="brand__sub">Live Terminal</div>
+      </div>
+    </div>
+
+    <div class="topbar__stats">
+      <div class="stat">
+        <div class="stat__label">Price</div>
+        <div class="stat__value" id="statPrice">--</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">Equity</div>
+        <div class="stat__value" id="statEquity">--</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">Cash</div>
+        <div class="stat__value" id="statCash">--</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">Pos</div>
+        <div class="stat__value" id="statPos">--</div>
+      </div>
+    </div>
+
+    <div class="topbar__actions">
+      <button class="btn btn--ghost" id="btnConnect" title="Connect (auto)">
+        ● Live
+      </button>
+      <button class="btn btn--ghost" id="btnSettings" title="Settings (S)">
+        ⚙
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="panel__title">Trading</div>
+
+        <div class="row">
+          <button class="btn btn--buy" id="btnBuy">Buy (B)</button>
+          <button class="btn btn--sell" id="btnSell">Sell (N)</button>
+        </div>
+
+        <div class="row">
+          <button class="btn" id="btnClose">Close</button>
+          <button class="btn" id="btnSim">Sim +10</button>
+        </div>
+
+        <div class="field">
+          <label>Order Qty</label>
+          <input id="inpQty" type="number" min="1" step="1" value="1" />
+        </div>
+
+        <div class="field">
+          <label>Refresh (ms)</label>
+          <input id="inpInterval" type="number" min="100" step="50" value="500" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="panel__title">Chart</div>
+
+        <div class="toggle">
+          <input type="checkbox" id="chkCandles" checked />
+          <label for="chkCandles">Candles</label>
+        </div>
+
+        <div class="toggle">
+          <input type="checkbox" id="chkSMA" checked />
+          <label for="chkSMA">SMA</label>
+        </div>
+
+        <div class="toggle">
+          <input type="checkbox" id="chkEMA" />
+          <label for="chkEMA">EMA</label>
+        </div>
+
+        <div class="toggle">
+          <input type="checkbox" id="chkTrades" checked />
+          <label for="chkTrades">Trade marks</label>
+        </div>
+
+        <div class="field">
+          <label>Window (points)</label>
+          <input id="inpWindow" type="number" min="50" step="10" value="240" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="panel__title">Debug</div>
+        <button class="btn btn--ghost" id="btnCopyState">Copy state JSON</button>
+        <button class="btn btn--ghost" id="btnClearLog">Clear log</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="grid">
+        <div class="card card--chart">
+          <div class="card__head">
+            <div class="card__title">Price</div>
+            <div class="chip" id="chipMode">polling</div>
+            <div class="tf-box">
+                 <button class="tf-btn active" data-tf="1m">1m</button>
+                 <button class="tf-btn" data-tf="5m">5m</button>
+                 <button class="tf-btn" data-tf="15m">15m</button>
+                 <button class="tf-btn" data-tf="1h">1h</button>
+            </div>
+            <div class="spacer"></div>
+            <div class="chip" id="chipTF">~500ms</div>
+            <div class="chip chip--muted" id="chipHint">Zoom: wheel • Pan: drag</div>
+          </div>
+
+          <div class="chartWrap">
+            <canvas id="cvChart"></canvas>
+            <div class="hud" id="hud">
+              <div class="hud__line">
+                <span class="muted">Cursor</span>
+                <span id="hudCursor">--</span>
+              </div>
+              <div class="hud__line">
+                <span class="muted">Min/Max</span>
+                <span id="hudRange">--</span>
+              </div>
+              <div class="hud__line">
+                <span class="muted">Last</span>
+                <span id="hudLast">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <div class="card__title">Account</div>
+          </div>
+          <pre class="mono" id="preAccount">loading...</pre>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <div class="card__title">History</div>
+          </div>
+          <pre class="mono mono--scroll" id="preHistory">loading...</pre>
+        </div>
+
+        <div class="card card--log">
+          <div class="card__head">
+            <div class="card__title">Log</div>
+            <div class="spacer"></div>
+            <div class="chip chip--muted">Hotkeys: B buy • N sell • S settings</div>
+          </div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings modal -->
+  <div class="modal hidden" id="modal">
+    <div class="modal__backdrop" id="modalBackdrop"></div>
+    <div class="modal__panel">
+      <div class="modal__head">
+        <div class="modal__title">Settings</div>
+        <button class="btn btn--ghost" id="btnCloseModal">✕</button>
+      </div>
+
+      <div class="modal__body">
+        <div class="field">
+          <label>Theme</label>
+          <select id="selTheme">
+            <option value="dark" selected>Dark (TV)</option>
+            <option value="darker">Darker</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Grid intensity</label>
+          <input type="range" id="rngGrid" min="0" max="100" value="55" />
+        </div>
+
+        <div class="field">
+          <label>Antialias</label>
+          <select id="selAA">
+            <option value="on" selected>On</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="hint">
+          <b>Порада:</b> якщо хочеш “реально як TradingView”, наступний крок — свічки з OHLC з backend’а.
+          Зараз ми генеруємо псевдо-свічки з потоку last-price.
+        </div>
+      </div>
+
+      <div class="modal__foot">
+        <button class="btn" id="btnSaveSettings">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

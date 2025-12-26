@@ -1,0 +1,3 @@
+/home/dima/Disk.D/Web-Design/TradeSphere/build/CMakeFiles/TradeSphere.dir
+/home/dima/Disk.D/Web-Design/TradeSphere/build/CMakeFiles/edit_cache.dir
+/home/dima/Disk.D/Web-Design/TradeSphere/build/CMakeFiles/rebuild_cache.dir
